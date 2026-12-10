@@ -1,5 +1,7 @@
 package com.nathanb.lock.util
 
+import com.nathanb.lock.BuildConfig
+
 object Constants {
     /** Launchers we know about; the device's default launcher is resolved at runtime on top of these */
     val KNOWN_LAUNCHER_PACKAGES = setOf(
@@ -18,7 +20,7 @@ object Constants {
     val WHITELISTED_PACKAGES = setOf(
         "com.google.android.dialer",
         "com.android.phone",
-        "com.nathanb.lock",
+        BuildConfig.APPLICATION_ID,
     ) + KNOWN_LAUNCHER_PACKAGES
 
     // Default session settings (used as fallbacks when no user preference is saved)

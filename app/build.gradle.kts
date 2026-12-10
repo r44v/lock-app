@@ -20,11 +20,15 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nathanb.lock"
+        // Personal fork: own id so it installs next to the official app. The Kotlin
+        // namespace stays com.nathanb.lock to keep the diff with upstream small.
+        applicationId = "com.nathanb.lock.raav"
         minSdk = 33
         targetSdk = 36
         versionCode = 26
         versionName = "1.5.0"
+        // Launcher label of the fork, so the two installs can be told apart.
+        resValue("string", "launcher_label", "Lock (dev)")
     }
 
     signingConfigs {

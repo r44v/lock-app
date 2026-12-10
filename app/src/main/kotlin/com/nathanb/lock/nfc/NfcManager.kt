@@ -53,7 +53,9 @@ class NfcManager(
     companion object {
         private const val TAG = "NfcManager"
         private const val MIME_TYPE = "application/vnd.lock.toggle"
-        private const val APP_PACKAGE = "com.nathanb.lock"
+        // The installed application id (the fork's differs from the namespace), so the
+        // AAR written to a tag launches this install and not the official app.
+        private const val APP_PACKAGE = BuildConfig.APPLICATION_ID
         private const val PAIRING_GRACE_MS = 3_000L
 
         /**
