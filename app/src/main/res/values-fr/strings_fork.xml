@@ -8,4 +8,20 @@
     <string name="external_lock_section">AUTRES APPS</string>
     <string name="external_lock_toggle">Les autres apps peuvent démarrer un blocage</string>
     <string name="external_lock_desc">Tasker, Home Assistant ou adb peuvent démarrer un blocage avec l\'action ci-dessous. Ils ne peuvent jamais terminer ni modifier un blocage, ni démarrer un profil indéblocable. Toute app de ce téléphone peut envoyer cette action : activez-la seulement si vous l\'utilisez.</string>
+    <string name="usage_limits_section">LIMITES D\'USAGE</string>
+    <string name="usage_access_title">Accès aux données d\'utilisation requis</string>
+    <string name="usage_access_desc">Touchez pour l\'autoriser. Lock lit combien de temps chaque app a été à l\'écran aujourd\'hui. Ces données restent sur votre téléphone.</string>
+    <string name="usage_limit_add">Ajouter une limite d\'usage</string>
+    <string name="usage_limit_delete">Supprimer la limite</string>
+    <string name="usage_limit_used_today">%1$s · %2$d min utilisées aujourd\'hui</string>
+    <string name="usage_limits_desc">Lock additionne le temps passé dans ces apps sur la journée, même si vous utilisez d\'autres apps entre-temps. Le compteur repart à minuit. Quand le temps est écoulé, votre profil par défaut démarre, avec ces apps en plus. Chaque limite démarre un blocage une fois par jour.</string>
+    <string name="usage_limit_edit_title">Limite d\'usage</string>
+    <string name="usage_limit_time_label">TEMPS PAR JOUR</string>
+    <string name="usage_limit_apps_label">APPS (ELLES PARTAGENT LE TEMPS)</string>
+    <string name="usage_limit_pick_apps">Choisissez une ou plusieurs apps</string>
+    <plurals name="usage_limit_minutes_per_day">
+        <item quantity="one">%d min par jour</item>
+        <item quantity="many">%d min par jour</item>
+        <item quantity="other">%d min par jour</item>
+    </plurals>
 </resources>

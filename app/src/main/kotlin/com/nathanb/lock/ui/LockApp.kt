@@ -53,6 +53,7 @@ import com.nathanb.lock.ui.screens.settings.DataScreen
 import com.nathanb.lock.ui.screens.settings.PermissionsScreen
 import com.nathanb.lock.ui.screens.settings.SessionSettingsScreen
 import com.nathanb.lock.ui.screens.settings.AutomationScreen
+import com.nathanb.lock.ui.screens.settings.UsageLimitEditScreen
 import com.nathanb.lock.ui.screens.websites.WebsitesIntroScreen
 import com.nathanb.lock.ui.screens.websites.WebsitesScreen
 import com.nathanb.lock.util.PermissionHelper
@@ -388,6 +389,20 @@ fun LockApp(viewModel: LockViewModel, isNfcLaunch: Boolean = false) {
                 ) {
                     AutomationScreen(
                         viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                        onEditUsageLimit = { id -> navController.navigate("usage-limit/$id") },
+                    )
+                }
+
+                composable(
+                    "usage-limit/{limitId}",
+                    arguments = listOf(navArgument("limitId") { type = NavType.LongType }),
+                    enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn(tween(300)) },
+                    popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(300)) },
+                ) { backStackEntry ->
+                    UsageLimitEditScreen(
+                        viewModel = viewModel,
+                        limitId = backStackEntry.arguments?.getLong("limitId") ?: 0L,
                         onBack = { navController.popBackStack() },
                     )
                 }

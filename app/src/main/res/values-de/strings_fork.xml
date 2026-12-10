@@ -8,4 +8,19 @@
     <string name="external_lock_section">ANDERE APPS</string>
     <string name="external_lock_toggle">Andere Apps dürfen eine Sperre starten</string>
     <string name="external_lock_desc">Tasker, Home Assistant oder adb können mit der Aktion unten eine Sperre starten. Sie können eine Sperre nie beenden oder ändern und kein unaufhebbares Profil starten. Jede App auf diesem Telefon kann diese Aktion senden, schalten Sie sie also nur ein, wenn Sie sie nutzen.</string>
+    <string name="usage_limits_section">NUTZUNGSLIMITS</string>
+    <string name="usage_access_title">Zugriff auf Nutzungsdaten nötig</string>
+    <string name="usage_access_desc">Tippen Sie, um ihn zu erlauben. Lock liest, wie lange jede App heute im Vordergrund war. Diese Daten bleiben auf Ihrem Telefon.</string>
+    <string name="usage_limit_add">Nutzungslimit hinzufügen</string>
+    <string name="usage_limit_delete">Limit löschen</string>
+    <string name="usage_limit_used_today">%1$s · heute %2$d min genutzt</string>
+    <string name="usage_limits_desc">Lock zählt die Zeit in diesen Apps über den Tag zusammen, auch wenn Sie zwischendurch andere Apps nutzen. Die Zählung beginnt um Mitternacht neu. Ist die Zeit verbraucht, startet Ihr Standardprofil, zusammen mit diesen Apps. Jedes Limit startet einmal am Tag eine Sperre.</string>
+    <string name="usage_limit_edit_title">Nutzungslimit</string>
+    <string name="usage_limit_time_label">ZEIT PRO TAG</string>
+    <string name="usage_limit_apps_label">APPS (SIE TEILEN SICH DIE ZEIT)</string>
+    <string name="usage_limit_pick_apps">Wählen Sie eine oder mehrere Apps</string>
+    <plurals name="usage_limit_minutes_per_day">
+        <item quantity="one">%d min pro Tag</item>
+        <item quantity="other">%d min pro Tag</item>
+    </plurals>
 </resources>

@@ -53,6 +53,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.nathanb.lock.util.SupportPrompt
+import com.nathanb.lock.usage.UsageCounter
+import com.nathanb.lock.usage.UsageLimit
+import com.nathanb.lock.usage.UsageStatsSource
 
 data class InstalledApp(
     val packageName: String,
@@ -438,6 +441,45 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setExternalLockEnabled(enabled: Boolean) {
         viewModelScope.launch { repository.setExternalLockEnabled(enabled) }
+    }
+
+    val usageLimits: StateFlow<List<UsageLimit>> = repository.usageLimits
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _usageTodayMs = MutableStateFlow<Map<Long, Long>>(emptyMap())
+
+    /** limit id -> time used today, refreshed by [refreshUsageToday]. */
+    val usageTodayMs: StateFlow<Map<Long, Long>> = _usageTodayMs.asStateFlow()
+
+    /** Reads today's totals once (the Automation screen calls it when it shows). */
+    fun refreshUsageToday() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val context = getApplication<Application>()
+            if (!UsageStatsSource.hasPermission(context)) {
+                _usageTodayMs.value = emptyMap()
+                return@launch
+            }
+            val limits = repository.usageLimits.first()
+            val now = java.time.ZonedDateTime.now()
+            val nowMs = now.toInstant().toEpochMilli()
+            val dayStart = UsageCounter.dayStartMillis(now)
+            val events = UsageStatsSource.events(context, dayStart, nowMs, limits.flatMap { it.packages }.toSet())
+            _usageTodayMs.value = limits.associate {
+                it.id to UsageCounter.foregroundMs(events, it.packages, dayStart, nowMs)
+            }
+        }
+    }
+
+    fun saveUsageLimit(id: Long, packages: Set<String>, minutes: Int) {
+        if (packages.isEmpty() || minutes <= 0) return
+        viewModelScope.launch {
+            repository.saveUsageLimit(UsageLimit(id, packages, minutes))
+            refreshUsageToday()
+        }
+    }
+
+    fun deleteUsageLimit(id: Long) {
+        viewModelScope.launch { repository.deleteUsageLimit(id) }
     }
 
     fun setGracePeriodMs(value: Long) {

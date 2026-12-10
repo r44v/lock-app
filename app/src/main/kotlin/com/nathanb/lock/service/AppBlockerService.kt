@@ -43,6 +43,7 @@ class AppBlockerService : AccessibilityService() {
     private lateinit var unlockDeferral: UnlockDeferral
     private var homeRetryJob: Job? = null
     private var pinnedWatchJob: Job? = null
+    private lateinit var usageLimitWatcher: UsageLimitWatcher
 
     /** Package of the last window seen, to know what is on screen once an app is unpinned. */
     private var lastWindowPackage: String? = null
@@ -62,6 +63,7 @@ class AppBlockerService : AccessibilityService() {
             ownPackage = packageName,
         )
         unlockDeferral = UnlockDeferral(this) { blockForegroundIfNeeded() }.also { it.register() }
+        usageLimitWatcher = UsageLimitWatcher(this, scope)
 
         val app = application as LockApplication
         scope.launch {
@@ -92,7 +94,10 @@ class AppBlockerService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val packageName = event.packageName?.toString() ?: return
         val isScreen = isActivity(packageName, event.className)
-        if (isScreen) foregroundActivityPackage = packageName
+        if (isScreen) {
+            foregroundActivityPackage = packageName
+            usageLimitWatcher.onForeground(packageName)
+        }
 
         if (isEmergencyPaused) {
             if (overlayManager.isShowing) overlayManager.dismiss()
@@ -251,6 +256,7 @@ class AppBlockerService : AccessibilityService() {
         if (::unlockDeferral.isInitialized) unlockDeferral.unregister()
         homeRetryJob?.cancel()
         pinnedWatchJob?.cancel()
+        if (::usageLimitWatcher.isInitialized) usageLimitWatcher.stop()
         scope.cancel()
         if (BuildConfig.DEBUG) Log.d(TAG, "Service destroyed")
     }

@@ -10,4 +10,19 @@
     <string name="external_lock_section">OTHER APPS</string>
     <string name="external_lock_toggle">Other apps can start a lock</string>
     <string name="external_lock_desc">Tasker, Home Assistant or adb can start a lock with the action below. They can never end or change a lock, and they cannot start a no-escape profile. Any app on this phone can send this action, so switch it on only when you use it.</string>
+    <string name="usage_limits_section">USAGE LIMITS</string>
+    <string name="usage_access_title">Usage access needed</string>
+    <string name="usage_access_desc">Tap to allow it. Lock reads how long each app was in front today. This data stays on your phone.</string>
+    <string name="usage_limit_add">Add a usage limit</string>
+    <string name="usage_limit_delete">Delete limit</string>
+    <string name="usage_limit_used_today">%1$s · %2$d min used today</string>
+    <string name="usage_limits_desc">Lock adds up the time in these apps over the day, also when you use other apps in between. The count starts again at midnight. When the time is used, your default profile starts, with these apps added. Each limit starts a lock once a day.</string>
+    <string name="usage_limit_edit_title">Usage limit</string>
+    <string name="usage_limit_time_label">TIME PER DAY</string>
+    <string name="usage_limit_apps_label">APPS (THEY SHARE THE TIME)</string>
+    <string name="usage_limit_pick_apps">Pick one or more apps</string>
+    <plurals name="usage_limit_minutes_per_day">
+        <item quantity="one">%d min a day</item>
+        <item quantity="other">%d min a day</item>
+    </plurals>
 </resources>

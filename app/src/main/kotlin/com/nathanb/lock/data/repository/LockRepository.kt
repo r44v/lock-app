@@ -29,6 +29,8 @@ import com.nathanb.lock.data.model.Schedule
 import com.nathanb.lock.data.model.ScheduleProfileLink
 import com.nathanb.lock.data.model.Session
 import com.nathanb.lock.schedule.ScheduleWindowCalculator
+import com.nathanb.lock.usage.UsageCounter
+import com.nathanb.lock.usage.UsageLimit
 import java.time.ZonedDateTime
 import com.nathanb.lock.ui.theme.ThemeMode
 import com.nathanb.lock.util.Constants
@@ -97,6 +99,9 @@ class LockRepository(
         val PAUSED_UNTIL = longPreferencesKey("schedule_paused_until")
         // Fork: other apps may start a lock through the LOCK broadcast (opt-in, off by default)
         val EXTERNAL_LOCK_ENABLED = booleanPreferencesKey("external_lock_enabled")
+        // Fork: daily usage limits, and the day each one last started a lock
+        val USAGE_LIMITS = stringPreferencesKey("usage_limits")
+        val USAGE_LIMITS_FIRED = stringPreferencesKey("usage_limits_fired")
     }
 
     /** Reasons that mean the USER ended the session: covering windows get consumed for the day. */
@@ -813,6 +818,43 @@ class LockRepository(
 
     suspend fun setExternalLockEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.EXTERNAL_LOCK_ENABLED] = enabled }
+    }
+
+    // Fork: daily usage limits (see UsageLimitWatcher)
+    val usageLimits: Flow<List<UsageLimit>> = dataStore.data.map { prefs ->
+        UsageCounter.decodeLimits(prefs[Keys.USAGE_LIMITS])
+    }.distinctUntilChanged()
+
+    /** Adds [limit], or replaces the limit with the same id. An id of 0 gets a new id. */
+    suspend fun saveUsageLimit(limit: UsageLimit) {
+        dataStore.edit { prefs ->
+            val current = UsageCounter.decodeLimits(prefs[Keys.USAGE_LIMITS])
+            val saved = if (limit.id > 0L) limit else limit.copy(id = (current.maxOfOrNull { it.id } ?: 0L) + 1L)
+            val updated = current.filter { it.id != saved.id } + saved
+            prefs[Keys.USAGE_LIMITS] = UsageCounter.encodeLimits(updated.sortedBy { it.id })
+        }
+    }
+
+    suspend fun deleteUsageLimit(id: Long) {
+        dataStore.edit { prefs ->
+            val updated = UsageCounter.decodeLimits(prefs[Keys.USAGE_LIMITS]).filter { it.id != id }
+            prefs[Keys.USAGE_LIMITS] = UsageCounter.encodeLimits(updated)
+            val fired = UsageCounter.decodeFired(prefs[Keys.USAGE_LIMITS_FIRED]) - id
+            prefs[Keys.USAGE_LIMITS_FIRED] = UsageCounter.encodeFired(fired)
+        }
+    }
+
+    /** limit id -> day key of the last lock it started. */
+    suspend fun getUsageLimitsFired(): Map<Long, Long> =
+        UsageCounter.decodeFired(dataStore.data.first()[Keys.USAGE_LIMITS_FIRED])
+
+    /** Remembers that [id] started a lock on [dayKey]; older days are dropped. */
+    suspend fun markUsageLimitFired(id: Long, dayKey: Long) {
+        dataStore.edit { prefs ->
+            val fired = UsageCounter.decodeFired(prefs[Keys.USAGE_LIMITS_FIRED])
+                .filterValues { it >= dayKey } + (id to dayKey)
+            prefs[Keys.USAGE_LIMITS_FIRED] = UsageCounter.encodeFired(fired)
+        }
     }
 
     fun close() {

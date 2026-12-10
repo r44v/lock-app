@@ -108,6 +108,25 @@ adb shell am broadcast -a com.nathanb.lock.raav.action.LOCK -p com.nathanb.lock.
 
 The worst case is an unwanted lock that you end with your tag.
 
+### Usage limits
+
+In **Settings > Automation > Usage limits**, pick one or more apps and a time per day (for example YouTube, 60 minutes). When the apps of a limit have been in front for that long in total, the default profile starts, with these apps added to it.
+
+- **Daily total.** Switching to another app pauses the count; it never resets it. The count starts again at local midnight.
+- **Shared time.** The apps of one limit share the time. Time two of them are on screen together (split screen) counts once.
+- **Once a day.** Each limit starts a lock once a day. If you end that lock with your tag, the limit leaves you alone until midnight.
+- **Permission.** Needs *Usage access* (`PACKAGE_USAGE_STATS`); the Automation screen links to the system page. It also needs the Lock accessibility service, like all blocking.
+- **Battery.** No polling. The accessibility service already sees each app change. Only while a limited app is in front does one timer wait, until the moment the time can run out. The daily total comes from Android's usage history, so it stays right after a restart of Lock or the phone.
+
+Test it quickly with a 5-minute limit on an app, or by hand:
+
+```bash
+# Grant usage access without the settings screen
+adb shell appops set com.nathanb.lock.raav GET_USAGE_STATS allow
+# Watch the watcher (debug builds log the next check)
+adb logcat -s UsageLimitWatcher BackgroundLock
+```
+
 ## Support
 
 Lock is free, without ads or tracking. If it helps you focus, you can [support me on Ko-fi](https://ko-fi.com/nathanpmdev) ☕
