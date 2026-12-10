@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings added by the personal fork (Automation screen). Kept apart from strings.xml
+     to keep the diff with upstream small. -->
+<resources>
+    <string name="automation_entry">Automation</string>
+    <string name="automation_entry_subtitle">Usage limits, lock from other apps</string>
+    <string name="automation_title">Automation</string>
+    <string name="automation_desc">Start a lock without the tag: when an app has used its daily time, or when another app asks for it. Only the tag or the usual controls end the lock.</string>
+
+    <string name="external_lock_section">OTHER APPS</string>
+    <string name="external_lock_toggle">Other apps can start a lock</string>
+    <string name="external_lock_desc">Tasker, Home Assistant or adb can start a lock with the action below. They can never end or change a lock, and they cannot start a no-escape profile. Any app on this phone can send this action, so switch it on only when you use it.</string>
+</resources>

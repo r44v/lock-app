@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_entry">Automatisation</string>
+    <string name="automation_entry_subtitle">Limites d\'usage, verrouillage par d\'autres apps</string>
+    <string name="automation_title">Automatisation</string>
+    <string name="automation_desc">Démarrez un blocage sans le tag : quand une app a utilisé son temps du jour, ou quand une autre app le demande. Seuls le tag ou les commandes habituelles terminent le blocage.</string>
+
+    <string name="external_lock_section">AUTRES APPS</string>
+    <string name="external_lock_toggle">Les autres apps peuvent démarrer un blocage</string>
+    <string name="external_lock_desc">Tasker, Home Assistant ou adb peuvent démarrer un blocage avec l\'action ci-dessous. Ils ne peuvent jamais terminer ni modifier un blocage, ni démarrer un profil indéblocable. Toute app de ce téléphone peut envoyer cette action : activez-la seulement si vous l\'utilisez.</string>
+</resources>

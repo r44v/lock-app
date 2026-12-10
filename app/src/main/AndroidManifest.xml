@@ -105,6 +105,16 @@
             android:name=".service.SessionTimeoutReceiver"
             android:exported="false" />
 
+        <!-- Fork: other apps may START a lock (never end one). Exported without a permission
+             so Tasker and adb can reach it; the user must switch it on in the app first. -->
+        <receiver
+            android:name=".service.ExternalLockReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="${applicationId}.action.LOCK" />
+            </intent-filter>
+        </receiver>
+
         <!-- Schedule engine: window-boundary alarms + events that invalidate them -->
         <receiver
             android:name=".schedule.ScheduleAlarmReceiver"

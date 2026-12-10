@@ -85,6 +85,7 @@ import com.nathanb.lock.ui.screens.settings.SectionHeader
 import com.nathanb.lock.ui.screens.settings.SettingsCard
 import com.nathanb.lock.ui.screens.settings.SettingsDivider
 import com.nathanb.lock.ui.screens.settings.SettingsRow
+import androidx.compose.material.icons.outlined.Bolt
 import com.nathanb.lock.ui.screens.settings.ThemeSelector
 import com.nathanb.lock.ui.theme.LockTheme
 import com.nathanb.lock.ui.theme.SatoshiFamily
@@ -105,6 +106,7 @@ fun SettingsScreen(
     onNavigateToData: () -> Unit,
     onNavigateToSessionSettings: () -> Unit = {},
     onNavigateToSchedules: () -> Unit = {},
+    onNavigateToAutomation: () -> Unit = {},
 ) {
     val colors = LockTheme.colors
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
@@ -244,6 +246,13 @@ fun SettingsScreen(
                                 )
                             }
                         },
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Outlined.Bolt,
+                        title = stringResource(R.string.automation_entry),
+                        subtitle = stringResource(R.string.automation_entry_subtitle),
+                        onClick = onNavigateToAutomation,
                     )
                 }
 

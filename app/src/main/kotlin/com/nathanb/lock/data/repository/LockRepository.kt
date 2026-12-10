@@ -95,6 +95,8 @@ class LockRepository(
         val IS_SCHEDULE_ORIGIN = booleanPreferencesKey("is_schedule_origin")
         val CONSUMED_WINDOWS = stringPreferencesKey("consumed_windows")
         val PAUSED_UNTIL = longPreferencesKey("schedule_paused_until")
+        // Fork: other apps may start a lock through the LOCK broadcast (opt-in, off by default)
+        val EXTERNAL_LOCK_ENABLED = booleanPreferencesKey("external_lock_enabled")
     }
 
     /** Reasons that mean the USER ended the session: covering windows get consumed for the day. */
@@ -234,7 +236,13 @@ class LockRepository(
         }
     }
 
-    suspend fun startLockSession(profileId: Long) {
+    /**
+     * [extraPackages] are blocked on top of the profile for this session only (a usage
+     * limit adds the app that ran out of time). They live in the same key as the
+     * scheduled union, which the schedule engine only touches for schedule-origin
+     * sessions, and [endLockSession] clears them.
+     */
+    suspend fun startLockSession(profileId: Long, extraPackages: Set<String> = emptySet()) {
         val now = System.currentTimeMillis()
         val profile = profileDao.getById(profileId)
         val isNoEscape = ProfileType.fromValue(profile?.type) == ProfileType.NO_ESCAPE
@@ -248,6 +256,8 @@ class LockRepository(
             prefs[Keys.ACTIVE_PROFILE_ID] = profileId
             prefs[Keys.ACTIVE_SESSION_ID] = sessionId
             prefs[Keys.IS_NO_ESCAPE] = isNoEscape
+            if (extraPackages.isNotEmpty()) prefs[Keys.SCHEDULED_PACKAGES] = encodeStringSet(extraPackages)
+            else prefs.remove(Keys.SCHEDULED_PACKAGES)
             if (durationMs != null) prefs[Keys.LOCK_DURATION_MS] = durationMs
             else prefs.remove(Keys.LOCK_DURATION_MS)
             // No-escape: no emergency unlocks. Standard: reset to max (per-session budget).
@@ -794,6 +804,15 @@ class LockRepository(
 
     suspend fun setTimeoutDurationMs(value: Long) {
         dataStore.edit { prefs -> prefs[Keys.TIMEOUT_DURATION_MS] = value }
+    }
+
+    // Fork: start a lock from other apps (see ExternalLockReceiver)
+    val externalLockEnabled: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[Keys.EXTERNAL_LOCK_ENABLED] ?: false
+    }.distinctUntilChanged()
+
+    suspend fun setExternalLockEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.EXTERNAL_LOCK_ENABLED] = enabled }
     }
 
     fun close() {

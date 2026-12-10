@@ -52,6 +52,7 @@ import com.nathanb.lock.ui.screens.StatsScreen
 import com.nathanb.lock.ui.screens.settings.DataScreen
 import com.nathanb.lock.ui.screens.settings.PermissionsScreen
 import com.nathanb.lock.ui.screens.settings.SessionSettingsScreen
+import com.nathanb.lock.ui.screens.settings.AutomationScreen
 import com.nathanb.lock.ui.screens.websites.WebsitesIntroScreen
 import com.nathanb.lock.ui.screens.websites.WebsitesScreen
 import com.nathanb.lock.util.PermissionHelper
@@ -188,6 +189,9 @@ fun LockApp(viewModel: LockViewModel, isNfcLaunch: Boolean = false) {
                             },
                             onNavigateToSchedules = {
                                 navController.navigate("schedules")
+                            },
+                            onNavigateToAutomation = {
+                                navController.navigate("automation")
                             },
                         )
                     }
@@ -372,6 +376,17 @@ fun LockApp(viewModel: LockViewModel, isNfcLaunch: Boolean = false) {
                     popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(300)) },
                 ) {
                     SessionSettingsScreen(
+                        viewModel = viewModel,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    "automation",
+                    enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn(tween(300)) },
+                    popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(300)) },
+                ) {
+                    AutomationScreen(
                         viewModel = viewModel,
                         onBack = { navController.popBackStack() },
                     )

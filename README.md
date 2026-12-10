@@ -73,6 +73,41 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 NFC features need a physical device with NFC hardware (min SDK 33 / Android 13).
 
+## Personal fork additions
+
+This fork installs as `com.nathanb.lock.raav` with the launcher label **Lock (dev)**, so it runs next to the official app. The Kotlin package stays `com.nathanb.lock`. NFC tags paired in the fork carry the fork's id, so they open the fork; tags paired in the official app keep opening the official app.
+
+### Start a lock from another app
+
+Other apps (Tasker, Home Assistant, adb) can **start** a lock with a broadcast. Switch it on first in **Settings > Automation > Other apps can start a lock** (off by default).
+
+| | |
+|---|---|
+| Action | `com.nathanb.lock.raav.action.LOCK` |
+| Package | `com.nathanb.lock.raav` |
+| Extra `profile_id` (long, optional) | Start this profile |
+| Extra `profile_name` (string, optional) | Start the profile with this name (not case sensitive) |
+
+Without an extra, the default profile starts. Examples:
+
+```bash
+# Default profile
+adb shell am broadcast -a com.nathanb.lock.raav.action.LOCK -p com.nathanb.lock.raav
+
+# A profile by name
+adb shell am broadcast -a com.nathanb.lock.raav.action.LOCK -p com.nathanb.lock.raav --es profile_name "Work"
+```
+
+`am broadcast` prints the result: `result=-1` and `data="STARTED"` when a lock started, otherwise `result=0` with the reason (`DISABLED`, `ALREADY_LOCKED`, `NO_PROFILE`, `NOTHING_TO_BLOCK`, `NO_ESCAPE_REFUSED`). In Tasker, use **Send Intent** with the action and package above and target **Broadcast Receiver**.
+
+**Security trade-off.** The receiver has no permission, because Tasker and adb cannot hold a custom one. So any app on the phone can send the action once you switch it on. The guards limit what such an app can do:
+
+- It only **starts** a lock. It can never end, pause or change one; a running session always wins.
+- It cannot start a **no-escape** profile, so you can always end the lock with your tag, an emergency unlock or the safety timeout.
+- It is off until you switch it on.
+
+The worst case is an unwanted lock that you end with your tag.
+
 ## Support
 
 Lock is free, without ads or tracking. If it helps you focus, you can [support me on Ko-fi](https://ko-fi.com/nathanpmdev) ☕

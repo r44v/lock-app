@@ -432,6 +432,14 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     val timeoutDurationMs: StateFlow<Long> = repository.timeoutDurationMs
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Constants.DEFAULT_TIMEOUT_DURATION_MS)
 
+    // Fork: Settings > Automation
+    val externalLockEnabled: StateFlow<Boolean> = repository.externalLockEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun setExternalLockEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setExternalLockEnabled(enabled) }
+    }
+
     fun setGracePeriodMs(value: Long) {
         viewModelScope.launch { repository.setGracePeriodMs(value) }
     }

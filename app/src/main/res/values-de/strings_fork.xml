@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automation_entry">Automatisierung</string>
+    <string name="automation_entry_subtitle">Nutzungslimits, Sperre durch andere Apps</string>
+    <string name="automation_title">Automatisierung</string>
+    <string name="automation_desc">Starten Sie eine Sperre ohne Tag: wenn eine App ihre Tageszeit verbraucht hat oder wenn eine andere App es verlangt. Nur der Tag oder die üblichen Bedienelemente beenden die Sperre.</string>
+
+    <string name="external_lock_section">ANDERE APPS</string>
+    <string name="external_lock_toggle">Andere Apps dürfen eine Sperre starten</string>
+    <string name="external_lock_desc">Tasker, Home Assistant oder adb können mit der Aktion unten eine Sperre starten. Sie können eine Sperre nie beenden oder ändern und kein unaufhebbares Profil starten. Jede App auf diesem Telefon kann diese Aktion senden, schalten Sie sie also nur ein, wenn Sie sie nutzen.</string>
+</resources>
